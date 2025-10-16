@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Demon Slayer - Inglés</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background-image: url('https://i.pinimg.com/736x/15/c7/a7/15c7a7b9f122541ed509d2933e962320.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  min-height: 100vh;
+}
+h1 { color: #ffffff; text-align: center; margin-bottom: 10px; }
+h2 { color: rgb(240, 240, 240); margin-bottom: 10px; }
+#status-bar { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; font-size: 18px; }
+#status-bar span { color: #ffffff; font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; }
+#status-bar .mistakes { color: rgb(0, 7, 41); font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; }
+#instrucciones { background-color: #1c1f26; border: 2px solid #4ad99a; border-radius: 10px; padding: 15px; margin-bottom: 20px; max-width: 800px; text-align: left; }
+#spanish-sentence { margin: 10px 0; font-size: 18px; color: #fff; text-align: center; max-width: 800px; }
+#buttons-container, #drop-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; width: 90%; max-width: 900px; }
+.draggable { padding: 10px 15px; background-color: #4ad99a; border: 2px solid #0b0c0f; border-radius: 10px; cursor: grab; min-width: 120px; text-align: center; flex: 1 1 auto; }
+.draggable:active { transform: scale(1.05); }
+.drop-zone { min-height: 50px; padding: 10px; border: 2px dashed #4ad99a; border-radius: 10px; background-color: #1c1f26; flex: 1 1 auto; text-align: center; }
+.incorrect { background-color: #f55 !important; border-color: #fff !important; }
+button { padding: 12px 25px; margin-top: 15px; cursor: pointer; border: none; border-radius: 10px; background-color: #f55; color: #fff; font-size: 16px; }
+#result { margin-top: 15px; text-align: center; font-size: 18px; color: #fff; }
+@media (max-width: 600px) { .draggable, .drop-zone { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+
+<h1>Inglés Level 2</h1>
+
+<div id="status-bar">
+  <span>🧑 humberto</span> | 
+  <span>⭐ <span id="pts">0</span> pts</span> | 
+  <span class="mistakes">❌ <span id="mistakes">0</span> errores</span>
+</div>
+
+<h2 id="oracion-num"></h2>
+<div id="spanish-sentence"></div>
+
+<div id="buttons-container"></div>
+<div id="drop-container"></div>
+
+<button id="check-button">Check Answer</button>
+<div id="result"></div>
+
+<script>
+const sentences = [
+  { en: ["Tanjiro hurt", "himself while", "playing soccer", "with his", "friends at recess"], es: "Tanjiro se lastimó jugando fútbol con sus amigos durante el recreo" },
+  { en: ["Nezuko does not", "understand math", "and needs", "help from", "her teacher"], es: "Nezuko no entiende matemáticas y necesita ayuda de su maestra" },
+  { en: ["Zenitsu is afraid", "to speak in front", "of the class", "but wants", "to participate"], es: "Zenitsu tiene miedo de hablar frente a la clase pero quiere participar" },
+  { en: ["Inosuke always runs", "very fast", "when playing", "in the school", "yard"], es: "Inosuke siempre corre muy rápido cuando juega en el patio de la escuela" },
+  { en: ["Tanjiro brought", "his science notebook", "to show", "his project", "to the teacher"], es: "Tanjiro llevó su cuaderno de ciencias para mostrar su proyecto a la maestra" }
+];
+
+let currentIndex = 0;
+let totalPoints = 0;
+let errorTracking = [];
+let retryQueue = [];
+let isRetry = false;
+let failedParts = [];
+
+function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+function loadSentence(index) {
+  const buttonsContainer = document.getElementById('buttons-container');
+  const dropContainer = document.getElementById('drop-container');
+  const oracionNum = document.getElementById('oracion-num');
+  const spanishSentence = document.getElementById('spanish-sentence');
+
+  buttonsContainer.innerHTML = '';
+  dropContainer.innerHTML = '';
+  document.getElementById('result').innerHTML = '';
+
+  const sentenceObj = sentences[index];
+  oracionNum.textContent = isRetry ? `Repite oración ${index+1}` : `Oración ${index+1} de ${sentences.length}`;
+  spanishSentence.textContent = sentenceObj.es;
+
+  const partsToUse = isRetry ? failedParts : [...sentenceObj.en];
+  const shuffledParts = shuffle(partsToUse);
+
+  shuffledParts.forEach((part) => {
+    const div = document.createElement('div');
+    div.className = 'draggable';
+    div.draggable = true;
+    div.dataset.correct = sentenceObj.en.indexOf(part);
+    div.textContent = part;
+    buttonsContainer.appendChild(div);
+  });
+
+  partsToUse.forEach((_, i) => {
+    const zone = document.createElement('div');
+    zone.className = 'drop-zone';
+    zone.dataset.index = i;
+    dropContainer.appendChild(zone);
+  });
+
+  addDragDropListeners();
+}
+
+function addDragDropListeners() {
+  const draggables = document.querySelectorAll('.draggable');
+  const dropZones = document.querySelectorAll('.drop-zone');
+
+  draggables.forEach(drag => {
+    drag.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', drag.textContent); });
+  });
+
+  dropZones.forEach(zone => {
+    zone.addEventListener('dragover', e => e.preventDefault());
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      const text = e.dataTransfer.getData('text/plain');
+      const dragEl = Array.from(draggables).find(d => d.textContent === text);
+      if (zone.firstChild) document.getElementById('buttons-container').appendChild(zone.firstChild);
+      zone.appendChild(dragEl);
+    });
+  });
+}
+
+document.getElementById('check-button').addEventListener('click', () => {
+  const dropZones = document.querySelectorAll('.drop-zone');
+  let points = 0;
+  let errors = [];
+
+  dropZones.forEach((zone, i) => {
+    const drag = zone.firstChild;
+    if (drag && parseInt(drag.dataset.correct) === i) {
+      points += 1;
+      drag.classList.remove('incorrect');
+    } else if (drag) {
+      drag.classList.add('incorrect');
+      errors.push(drag.textContent);
+    }
+  });
+
+  totalPoints += points;
+
+  const resultDiv = document.getElementById('result');
+  if (errors.length > 0) {
+    resultDiv.innerHTML = `Puntaje de esta oración: ${points}<br>Partes incorrectas:<br>${errors.map(p => `<li>${p}</li>`).join('')}`;
+  } else {
+    resultDiv.innerHTML = `¡Oración completada correctamente! Puntaje de esta oración: ${points}`;
+  }
+
+  document.getElementById('pts').textContent = totalPoints;
+  document.getElementById('mistakes').textContent = errorTracking.reduce((a,b)=>a+b.errors,0) + errors.length;
+
+  // REDIRECCIÓN AL NIVEL 3 CUANDO TOTAL POINTS >= 25
+  if (totalPoints >= 25) {
+      alert("¡Felicidades! Has alcanzado 25 puntos. Pasas al Nivel 3.");
+      window.location.href = "index2.html";
+      return;
+  }
+
+  setTimeout(() => {
+    if (!isRetry) { errorTracking.push({ sentence: currentIndex, errors: errors.length }); }
+    failedParts = errors;
+
+    if (errors.length > 0 && !isRetry) retryQueue.push(currentIndex);
+
+    currentIndex++;
+
+    if (!isRetry && currentIndex >= sentences.length) {
+      if (retryQueue.length > 0) { isRetry = true; currentIndex = retryQueue.shift(); loadSentence(currentIndex); }
+      else { endGame(); }
+    } else if (isRetry) {
+      if (retryQueue.length > 0) { currentIndex = retryQueue.shift(); loadSentence(currentIndex); }
+      else { endGame(); }
+    } else {
+      if (currentIndex < sentences.length) { loadSentence(currentIndex); }
+    }
+  }, 1500);
+});
+
+function endGame() {
+  const resultDiv = document.getElementById('result');
+  resultDiv.innerHTML = `Juego terminado.<br>Puntaje total: ${totalPoints} ❌<br>No alcanzaste los 25 puntos, vuelve a intentarlo.`;
+}
+
+loadSentence(currentIndex);
+</script>
+</body>
+</html>

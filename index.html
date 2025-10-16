@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Demon Slayer - English Voice Training (Level 1)</title>
+<style>
+  /* GENERAL */
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-image: url('https://imgs.search.brave.com/27HVaOI-oTaILZ_DM-jLH8zi6-vrtNZM1BNIavxCDCU/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zbS5p/Z24uY29tL3QvaWdu/X2xhdGFtL3NjcmVl/bnNob3QvZGVmYXVs/dC9kZW1vbi1zbGF5/ZXItdGFuamlyby1p/bmZpbml0eS1jYV96/bnpzLjY0MC5qcGc');
+    background-size: cover;
+    background-position: center;
+    margin: 0; padding: 0;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    backdrop-filter: blur(4px);
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  /* TITULO */
+  h1 {
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 6px black;
+    margin-bottom: 20px;
+  }
+
+  /* INPUT Y BOTONES */
+  input {
+    padding: 0.8rem; 
+    border-radius: 5px; 
+    font-size: 1rem; 
+    width: 80%; 
+    max-width: 300px; 
+    margin-bottom: 15px;
+    box-sizing: border-box;
+  }
+
+  button {
+    background-color: #4CAF50;
+    border: none;
+    color: white;
+    padding: 0.8rem 2rem;
+    font-size: 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background-color: #45a049;
+    transform: scale(1.05);
+  }
+
+  /* ÁREA DEL JUEGO */
+  #gameArea {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  #dialogueBox {
+    background-color: rgba(0,0,0,0.6);
+    border: 2px solid #fff;
+    border-radius: 10px;
+    padding: 1rem;
+    width: 100%;
+    font-size: 1.1rem;
+    color: #fffae0;
+    text-shadow: 1px 1px 3px black;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+  }
+
+  #instruction {
+    font-size: 1.2rem;
+    margin: 10px 0;
+    text-shadow: 1px 1px 3px black;
+  }
+
+  #score, #message {
+    margin-top: 10px;
+    font-size: 1.1rem;
+    text-shadow: 1px 1px 3px black;
+    word-wrap: break-word;
+  }
+
+  #score { color: #00ffff; }
+  #message { color: #ffeb3b; }
+
+  #tanjiro {
+    width: 160px;
+    height: 100;
+    animation: float 3s ease-in-out infinite;
+    margin-top: 0px;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* MEDIA QUERIES PARA MÓVILES Y TABLETS */
+  @media (max-width: 768px) {
+    h1 { font-size: 2rem; }
+    input { font-size: 1.1rem; padding: 1rem; width: 90%; }
+    button { font-size: 1.3rem; padding: 1rem 2.5rem; }
+    #dialogueBox { font-size: 1rem; padding: 0.8rem; }
+    #instruction { font-size: 1.1rem; }
+    #score, #message { font-size: 1rem; }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.8rem; }
+    input { font-size: 1rem; padding: 0.8rem; }
+    button { font-size: 1.1rem; padding: 0.8rem 2rem; }
+    #dialogueBox { font-size: 0.95rem; padding: 0.6rem; }
+    #instruction { font-size: 1rem; }
+    #score, #message { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>⚔️ Demon Slayer - English Voice Training (Level 1)</h1>
+
+<div id="loginArea">
+  <input type="text" id="username" placeholder="Enter your name">
+  <button onclick="startGame()">Start Training</button>
+</div>
+
+<div id="gameArea">
+  <img id="tanjiro" src="Tanjiro.png" alt="Tanjiro Kamado">
+  <div id="dialogueBox">Tanjiro: Let's begin your English breathing training!</div>
+  <p id="instruction"></p>
+  <button id="speakBtn" onclick="listenWord()">🎤 Speak</button>
+  <div id="message"></div>
+  <div id="score"></div>
+</div>
+
+<script>
+let username = "";
+let score = 0;
+let mistakes = 0;
+let index = 0;
+let currentWords = [];
+let wrongWords = [];
+
+// Nivel 1 palabras en inglés
+const words = [
+  { spanish: "salir", english: "exit" },
+  { spanish: "entrar", english: "enter" },
+  { spanish: "hola", english: "hello" },
+  { spanish: "adios", english: "goodbye" },
+  { spanish: "escuela", english: "school" }
+];
+
+function cleanText(text) {
+  return text.toLowerCase().replace(/[^\w\s]|_/g, "").trim();
+}
+
+function startGame() {
+  username = document.getElementById("username").value.trim();
+  if (!username) { alert("Please enter your name!"); return; }
+  document.getElementById("loginArea").style.display = "none";
+  document.getElementById("gameArea").style.display = "flex";
+  currentWords = [...words];
+  wrongWords = [];
+  index = 0;
+  score = 0;
+  mistakes = 0;
+  updateScore();
+  showWord();
+}
+
+function showWord() {
+  const word = currentWords[index];
+  document.getElementById("instruction").innerHTML = `Say the English word for: <strong>"${word.spanish}"</strong>`;
+  document.getElementById("dialogueBox").innerText = `Tanjiro: Focus your breathing, ${username}! Say it clearly!`;
+  document.getElementById("message").innerHTML = "";
+}
+
+function updateScore() {
+  document.getElementById("score").innerHTML = `👤 ${username} | ⭐ ${score} pts | ❌ ${mistakes} mistakes`;
+}
+
+function listenWord() {
+  const message = document.getElementById("message");
+  const speakBtn = document.getElementById("speakBtn");
+  speakBtn.disabled = true;
+  message.innerHTML = "";
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) { message.innerHTML = "❌ Browser doesn't support speech recognition."; speakBtn.disabled = false; return; }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const said = cleanText(event.results[0][0].transcript);
+    const correct = cleanText(currentWords[index].english);
+
+    if (said === correct) {
+      score += 2;
+      document.getElementById("dialogueBox").innerText = "Tanjiro: Excellent! Your breathing is strong!";
+    } else {
+      mistakes++;
+      wrongWords.push(currentWords[index]);
+      document.getElementById("dialogueBox").innerText = "Tanjiro: Stay calm... try again with focus!";
+    }
+
+    updateScore();
+    index++;
+
+    if (score >= 10) {
+        alert("¡Felicitaciones! Has alcanzado 10 puntos. Pasas al Nivel 2.");
+        window.location.href = "index2.html";
+        return;
+    }
+
+    if (index < currentWords.length) {
+      setTimeout(showWord, 1000);
+    } else if (wrongWords.length > 0) {
+      currentWords = [...wrongWords];
+      wrongWords = [];
+      index = 0;
+      setTimeout(showWord, 1000);
+    } else {
+      endGame();
+    }
+  };
+
+  recognition.onerror = () => { message.innerHTML = "⚠️ Error detecting voice. Try again."; };
+  recognition.onend = () => { speakBtn.disabled = false; };
+}
+
+function endGame() {
+  const message = document.getElementById("message");
+  let finalMsg = mistakes === 0 ?
+    `🌸 Nezuko appears and smiles! "${username}, perfect training!"` :
+    `😈 Muzan laughs... "${username}, you completed your training!"`;
+
+  document.getElementById("dialogueBox").innerText = finalMsg;
+  message.innerHTML = `
+    🏆 Training Complete!<br>
+    Score: <b>${score}</b> | Mistakes: <b>${mistakes}</b><br>
+    <button onclick="startGame()">🔁 Restart</button>
+  `;
+}
+</script>
+</body>
+</html>

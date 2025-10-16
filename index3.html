@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demon Slayer - Colores Final</title>
+<style>
+html, body { height:100%; margin:0; padding:0; }
+body {
+  font-family:'Poppins', sans-serif;
+  background-image:url('https://i.pinimg.com/originals/71/8c/e5/718ce562f8328169fdb63fc7f4983a98.jpg');
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1{
+  margin:20px 0;
+  color:#cac0c0;
+  text-shadow:0 0 10px #000;
+  font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+}
+.battle-zone{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  width:95%;
+  max-width:950px;
+  margin:0 auto;
+  flex-grow:1;
+  position:relative;
+  flex-wrap:nowrap;
+}
+.villain-area{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+#villain{
+  width:15vw;
+  max-width:220px;
+  height:auto;
+  transition:transform 0.3s ease-in-out;
+}
+.energy-bar-container{
+  width:15vw;
+  max-width:220px;
+  height:18px;
+  background:#444;
+  border-radius:10px;
+  margin-top:8px;
+  overflow:hidden;
+}
+.energy-bar{
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#00ff00,#ff0000);
+  transition:width 0.4s ease;
+}
+#tanjiro{
+  width:15vw;
+  max-width:180px;
+  height:auto;
+}
+.villain-text{
+  color:#ff5c5c;
+  font-size:1.1em;
+  margin-bottom:5px;
+  text-shadow:0 0 5px red;
+}
+button{
+  padding:12px 20px;
+  background:#ff3c3c;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:1em;
+  margin:10px 0;
+}
+button:hover{background:#e32e2e;}
+button:disabled{
+  background:#888;
+  cursor:not-allowed;
+}
+.energy-ball{
+  position:absolute;
+  width:40px;
+  height:40px;
+  background:radial-gradient(circle,#00f0ff,#0077ff);
+  border-radius:50%;
+  z-index:10;
+}
+.explosion{
+  position:absolute;
+  width:60px;
+  height:60px;
+  background:radial-gradient(circle,#fffc00 0%,#ff0000 70%);
+  border-radius:50%;
+  opacity:0.8;
+  z-index:15;
+  animation:explode 0.5s forwards;
+}
+@keyframes explode{
+  0%{transform:scale(0.5);opacity:0.8;}
+  100%{transform:scale(2);opacity:0;}
+}
+#wordDisplay,#resultText{
+  font-size:1.4em;
+  margin:0;
+  padding:0;
+  min-height:0;
+}
+@media(max-width:700px){
+  .battle-zone{flex-wrap:wrap;justify-content:space-around;}
+  #villain,.energy-bar-container,#tanjiro{width:25vw;}
+}
+</style>
+</head>
+<body>
+
+<h1>⚔️ Demon Slayer - Entrenamiento Final</h1>
+
+<div class="battle-zone">
+  <div class="villain-area">
+    <p id="villainText" class="villain-text"></p>
+    <img id="villain" src="mis1.png" alt="Villana">
+    <div class="energy-bar-container">
+      <div class="energy-bar" id="energyBar"></div>
+    </div>
+  </div>
+  <img id="tanjiro" src="tanjiro.png" alt="Tanjiro">
+</div>
+
+<p id="wordDisplay"></p>
+<p id="resultText"></p>
+<button id="startBtn" type="button">🎤 Iniciar reconocimiento</button>
+
+<script>
+// --- CONFIGURACIÓN ---
+const colors = ["green","black","pink","red","purple","white","brown","yellow"];
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+} else {
+  alert("⚠️ Tu navegador no soporta el reconocimiento de voz. Usa Chrome o Edge.");
+}
+
+const wordDisplay = document.getElementById("wordDisplay");
+const resultText = document.getElementById("resultText");
+const energyBar = document.getElementById("energyBar");
+const villain = document.getElementById("villain");
+const startBtn = document.getElementById("startBtn");
+
+let energy = 100;
+let currentWord = "";
+let colorsCompleted = 0;
+const maxColors = 5;
+let isListening = false;
+
+// --- FUNCIONES ---
+function nextColor(){
+  if (colorsCompleted >= maxColors || energy <= 0) return;
+  currentWord = colors[Math.floor(Math.random() * colors.length)];
+  wordDisplay.textContent = "🎨 Di el color en inglés: " + currentWord;
+  resultText.textContent = "";
+  startRecognition();
+}
+
+function startRecognition() {
+  if (!recognition || isListening) return;
+  isListening = true;
+  startBtn.disabled = true;
+  try {
+    recognition.start();
+  } catch (e) {
+    isListening = false;
+    startBtn.disabled = false;
+    resultText.textContent = "⚠️ Error al acceder al micrófono.";
+  }
+}
+
+function shootEnergy(){
+  const tanjiroRect = document.getElementById("tanjiro").getBoundingClientRect();
+  const villainRect = villain.getBoundingClientRect();
+  const ball = document.createElement("div");
+  ball.classList.add("energy-ball");
+  document.body.appendChild(ball);
+  ball.style.left = tanjiroRect.left + "px";
+  ball.style.top = tanjiroRect.top + "px";
+
+  const steps = 50;
+  let step = 0;
+  const interval = setInterval(() => {
+    const x = tanjiroRect.left + ((villainRect.left - tanjiroRect.left) * step / steps);
+    const y = tanjiroRect.top + ((villainRect.top - tanjiroRect.top) * step / steps);
+    ball.style.left = x + "px";
+    ball.style.top = y + "px";
+    step++;
+    if (step > steps) {
+      clearInterval(interval);
+      ball.remove();
+      explodeAt(villainRect.left + villainRect.width / 2, villainRect.top + villainRect.height / 2);
+    }
+  }, 10);
+}
+
+function explodeAt(x, y){
+  const explosion = document.createElement("div");
+  explosion.classList.add("explosion");
+  explosion.style.left = x - 30 + "px";
+  explosion.style.top = y - 30 + "px";
+  document.body.appendChild(explosion);
+  setTimeout(() => explosion.remove(), 500);
+}
+
+function reduceVillainEnergy(){
+  energy -= 20;
+  if (energy < 0) energy = 0;
+  energyBar.style.width = energy + "%";
+  if (energy === 0){
+    resultText.textContent = "💥 ¡Derrotaste a la villana!";
+    explodeAt(window.innerWidth / 2, window.innerHeight / 2);
+    setTimeout(() => {
+      if (window.location.href.includes("index1.html")) return;
+      window.location.href = "index1.html";
+    }, 2000);
+  }
+}
+
+// --- RECONOCIMIENTO DE VOZ ---
+if (recognition) {
+  recognition.onresult = function(event){
+    const said = event.results[0][0].transcript.toLowerCase().trim();
+    resultText.textContent = "Tú dijiste: " + said;
+
+    if (said.includes(currentWord)) {
+      resultText.textContent += " ✅ ¡Correcto!";
+      shootEnergy();
+      reduceVillainEnergy();
+      colorsCompleted++;
+      isListening = false;
+      startBtn.disabled = false;
+
+      if (energy > 0 && colorsCompleted < maxColors) {
+        setTimeout(nextColor, 1200);
+      }
+    } else {
+      resultText.textContent += " ❌ Incorrecto, intenta de nuevo.";
+      setTimeout(() => {
+        isListening = false;
+        startBtn.disabled = false;
+        startRecognition();
+      }, 800);
+    }
+  };
+
+  recognition.onerror = function(event) {
+    console.warn("Error de reconocimiento:", event.error);
+    isListening = false;
+    startBtn.disabled = false;
+    resultText.textContent = "⚠️ Error: " + event.error;
+  };
+
+  recognition.onend = function() {
+    if (isListening) {
+      isListening = false;
+      startBtn.disabled = false;
+    }
+  };
+}
+
+// --- INICIO DEL JUEGO ---
+startBtn.onclick = function(){
+  if (!recognition) return;
+  energy = 100;
+  colorsCompleted = 0;
+  energyBar.style.width = "100%";
+  nextColor();
+};
+</script>
+
+</body>
+</html>

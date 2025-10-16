@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inglés Level 3 - Animales</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background-image: url('https://imgs.search.brave.com/jkwEfTFRw1hWv-O0D5_QsO22dDBX6GCcdmYqAtDS8hU/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZW4ubmV4dG4uZXMv/d3AtY29udGVudC91/cGxvYWRzLzIwMjIv/MDYvMjIwNi0yMy1B/bmFsaXNpcy1HdWFy/ZGlhbmVzLWRlLWxh/LU5vY2hlLSVFMiU4/MCU5My1LaW1ldHN1/LW5vLVlhaWJhLUxh/cy1Dcm9uaWNhcy1k/ZS1IaW5va2FtaS0l/RTIlODAlOTMtTmlu/dGVuZG8tU3dpdGNo/LTA4LmpwZz9zdHJp/cD1hbGwmbG9zc3k9/MSZzaGFycD0xJnNz/bD0x');
+   background-size: cover;
+  background-position: center;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+h1 { 
+  text-align: center; 
+  margin-bottom: 20px; 
+}
+#status-bar {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+#status-bar span { 
+  color: #fff;
+}
+#animal-img {
+  width: 250px;
+  height: 250px;
+  object-fit: contain;
+  margin-bottom: 20px;
+}
+button {
+  padding: 12px 25px;
+  margin: 10px;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background-color: #4ad99a;
+  color: #000;
+  font-size: 18px;
+  transition: 0.3s;
+}
+button:hover { 
+  transform: scale(1.05); 
+  background-color: #37c87f; 
+}
+#result { 
+  margin-top: 20px; 
+  font-size: 18px; 
+}
+
+#tanjiro { 
+  height:200px;
+  position: fixed; 
+  bottom: 20px; 
+  right: 20px; 
+  width: 150px; 
+  animation: float 3s ease-in-out infinite; 
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+</style>
+</head>
+<body>
+
+<h1>Inglés Nivel 3 - Animales</h1>
+
+<div id="status-bar">
+  <span>🧑 Humberto</span> | 
+  <span>⭐ <span id="points">0</span> pts</span>
+</div>
+
+<img id="animal-img" src="" alt="Animal">
+
+<div id="buttons-container"></div>
+<div id="result"></div>
+
+<img id="tanjiro" src="Tanjiro.png" alt="Tanjiro Kamado">
+
+<script>
+const questions = [
+  { img: "gato.png", correct: "Cat", options: ["Cat", "Dog", "Cow", "Fish"] },
+  { img: "Dog.png", correct: "Dog", options: ["Dog", "Cat", "Bird", "Horse"] },
+  { img: "Cow.png", correct: "Cow", options: ["Sheep", "Cow", "Pig", "Dog"] },
+  { img: "ave.png", correct: "Bird", options: ["Bird", "Fish", "Cat", "Dog"] },
+  { img: "Fish.png", correct: "Fish", options: ["Fish", "Bird", "Dog", "Cow"] },
+  { img: "Rabbit.png", correct: "Rabbit", options: ["Rabbit", "Cat", "Dog", "Sheep"] },
+  { img: "Frog.png", correct: "Frog", options: ["Frog", "Dog", "Cat", "Cow"] },
+  { img: "Pig.png", correct: "Pig", options: ["Pig", "Dog", "Cat", "Sheep"] },
+  { img: "Koala.png", correct: "Koala", options: ["Koala", "Monkey", "Dog", "Cat"] },
+  { img: "Monkey.png", correct: "Monkey", options: ["Monkey", "Dog", "Cat", "Pig"] }
+];
+
+let currentIndex = 0;
+let totalPoints = 0;
+
+function loadQuestion() {
+  const question = questions[currentIndex];
+  document.getElementById("animal-img").src = question.img;
+
+  const buttonsContainer = document.getElementById("buttons-container");
+  buttonsContainer.innerHTML = "";
+  const shuffledOptions = question.options.sort(() => Math.random() - 0.5);
+
+  shuffledOptions.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(opt);
+    buttonsContainer.appendChild(btn);
+  });
+
+  document.getElementById("result").textContent = "";
+}
+
+function checkAnswer(selected) {
+  const question = questions[currentIndex];
+  if (selected === question.correct) {
+    totalPoints += 2;
+    document.getElementById("result").textContent = "✅ Correcto!";
+  } else {
+    document.getElementById("result").textContent = `❌ Incorrecto! La respuesta correcta era: ${question.correct}`;
+  }
+
+  document.getElementById("points").textContent = totalPoints;
+
+  setTimeout(() => {
+    currentIndex++;
+    if (currentIndex < questions.length) {
+      loadQuestion();
+    } else {
+      endGame();
+    }
+  }, 1500);
+}
+
+function endGame() {
+  const container = document.getElementById("buttons-container");
+  container.innerHTML = "";
+  const resultDiv = document.getElementById("result");
+
+  if (totalPoints >= 15) {
+    resultDiv.innerHTML = `🏆 ¡Nivel completado! Puntaje total: ${totalPoints} ✅`;
+    // Redirigir a index3.html después de 2 segundos
+    setTimeout(() => { window.location.href = "index3.html"; }, 2000);
+  } else {
+    resultDiv.innerHTML = `❌ Fin del juego. Puntaje total: ${totalPoints}. Intenta de nuevo.`;
+    
+    // Crear botón de reinicio
+    const restartBtn = document.createElement("button");
+    restartBtn.textContent = "🔁 Reintentar";
+    restartBtn.onclick = () => {
+      currentIndex = 0;
+      totalPoints = 0;
+      document.getElementById("points").textContent = totalPoints;
+      loadQuestion();
+    };
+    container.appendChild(restartBtn);
+  }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
